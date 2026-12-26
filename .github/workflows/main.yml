@@ -1,0 +1,28 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build web game
+        run: |
+          npm ci
+          npm run build
+          ls -la dist || true
+
+      - name: Check Android project structure
+        run: |
+          ls -la android
+          test -f android/gradlew && echo "Has gradlew" || echo "MISSING gradlew"
